@@ -29,7 +29,6 @@ dim Record$[1024]
 dim TLog$[256]
 dim XLog$[256]
 dim Uploadfile$[1024]
-
 dim Read_line$(0:1024)[1024]
 dim TLine$(0:8096)[2048]
 dim SFCS_PN$[128]
@@ -82,8 +81,6 @@ Toolpath_TIS$ = "D:/TIS/"                   !! Add by Jason TIS 20240307
 Customer$ = "Meta"                          !! Add by Jason TIS 20240307
 Project$ = "OLPC_2"                         !! Add by Jason TIS 20240307
 Total_retest_time = 0                       !! Add by Jason TIS 20250516
-
-
 
 FailFile$=Rptpath$&"Rpt"  &datetime$[1;6]&".txt"
 RetryLogFile$ = Retrypath$&"Retry"&datetime$[1;6]&".txt"
@@ -193,12 +190,6 @@ BoardSelect(2) = BoardSet(2)
 
 Wait_For_Start:
 
-if DebugMode = 0 then                                                                                !! Add by Jason Stop_Time 20250801
-  for I = 1 to Number_Boards_On_Panel                                                                !! Add by Jason Stop_Time 20250801
-    call Check_Fixture_status_double(FixtureID$ & "-" & val$(I))                                     !! Add by Jason Stop_Time 20250801
-  next I                                                                                             !! Add by Jason Stop_Time 20250801
-end if
-
 
 Nrun=Nrun+1
 BoardSet(1) = BoardSelect(1)
@@ -224,11 +215,15 @@ if DebugMode = 1 then
  else
  call Get_serialnumber
 end if
+if DebugMode = 0 then                                                              !! Add by Jason Stop_Time 20251003
+  call Check_Machine_status("start")                                                 !! Add by Jason Stop_Time 20251003
+end if                                                                             !! Add by Jason Stop_Time 20251003
+
 Mainloop_start=msec
 Net_A=msec
 
-!call Check_PN      !for customer audit
-!call Check_Line    !for customer audit
+call Check_PN      !for customer audit
+call Check_Line    !for customer audit
 
 Net_B=msec
 Dateandtime$ = datetime$
@@ -406,11 +401,10 @@ for I = 1 to Number_Boards_On_Panel
     ! Do 'log board end' on panel later
     log board end Status(I)
     log out SpecialPath$& File_name$& Dateandtime$&"_"& Serial$(I) &".txt";append
-    call Upload_analog_Result(SpecialPath$ & File_name$ & Dateandtime$ & "_" & Serial$(I) & ".txt", Serial$(I))  !! Add by Jason SPC 20250528
+    call Upload_analog_Result(SpecialPath$ & File_name$ & Dateandtime$ & "_" & Serial$(I) & ".txt", Serial$(I))  !! Add by Jason SPC 20250528                                                                                                                                         
     Log_Name$ = File_name$ & Dateandtime$ & "_" & Serial$(I) & ".txt"   !! Add by Jason TIS 20240327
     log clear
   end if
-
 
   if DebugMode = 0 then                                                          !! Add by Kenny TIS offline not upload 20241204
     if boardfailed then                                                             !! Add by Jason TIS 20240307
@@ -427,7 +421,6 @@ for I = 1 to Number_Boards_On_Panel
       Serial_Number_previous$ = "NULL"                                              !! Add by Jason TIS 20240307
       Serial_Number_current$ = Serial$(I)                                           !! Add by Jason TIS 20240307
     end if                                                                          !! Add by Jason TIS 20240307
-
     FixtureID$=val$(autofile) & "-" & val$(I)
     call TIS_Upload                                                                 !! Add by Jason TIS 20240307
     Total_retest_time = 0
@@ -467,6 +460,11 @@ call Send_pass_and_fail
 Cleanup2:
 Sec_C=msec
 Mainloop_end=msec
+
+wait 3
+if DebugMode = 0 then
+    call Check_Machine_status('end')
+end if
 call Final_display
 
 !!======== reflash the log files! and S/N ===== lichard ==========
@@ -899,8 +897,7 @@ Bkd_M=msec
 call Disconnect_Power_On_Board (I)
 unpowered
 wait 0.5
- 
-
+unpowered
 
 subend
 
@@ -1753,52 +1750,51 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 
    if Message$ <> "" then  print tab(5);Message$
    call Panel_Enable_Boards
-   test "analog/pr82" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr1" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr104" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr129" on boards BoardSet_boards_1_to_2(*)  !P12V_STBY TO GND
    test "analog/pr179" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr181" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr259" on boards BoardSet_boards_1_to_2(*)
-   test "analog/r34" on boards BoardSet_boards_1_to_2(*)
-   test "analog/r300" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr417" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr431" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr433" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr466" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr82" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr99" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1040" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1048" on boards BoardSet_boards_1_to_2(*)
+   test "analog/r300" on boards BoardSet_boards_1_to_2(*)
+   test "analog/r34" on boards BoardSet_boards_1_to_2(*)
+   test "analog/cn2%presence" on boards BoardSet_boards_1_to_2(*)
+   test "analog/cn4%presence" on boards BoardSet_boards_1_to_2(*)
    test "analog/cn10%presence" on boards BoardSet_boards_1_to_2(*)
    test "analog/jcn1%presence" on boards BoardSet_boards_1_to_2(*)
    test "analog/jcn2%presence" on boards BoardSet_boards_1_to_2(*)
+   test "analog/jcn4%presence" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pcn1%presence" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pcn2%presence" on boards BoardSet_boards_1_to_2(*)
 
 !  test "analog/l1" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/l11" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/l5" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/l6" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/l7" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/l8" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/l9" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/l11" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pl1" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pl3" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pl5" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pl7" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pl10" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pl12" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pl28" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr20%jp1_2" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr32" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr39" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr41" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr44" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr49" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr54" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr57" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr64" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr66" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr68" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr70" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr75" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr77" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pl3" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pl5" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pl7" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr101" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr108" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr113" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr121" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr138" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr173" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr198" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr199" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr218" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
@@ -1818,21 +1814,38 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/pr311" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr318" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr319" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr32" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr324" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr329" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr338" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/pr370" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr374" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr400" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/pr2073" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r26" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r27" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r30" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr39" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr41" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr422" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr44" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr442" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr443" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr468" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr49" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr54" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr57" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr64" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr66" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr68" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr70" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr75" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr77" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r101" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r1012" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r102" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r1037" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r1038" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r104" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r106" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r108" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r1086" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r1093" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r1094" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r128" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r145" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r148" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
@@ -1841,17 +1854,26 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/r182" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r188" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r194" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r1961" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r197" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r2000" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r2021" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r2097" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r2102" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r2103" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r226" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r239" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r257" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r259" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r26" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r261" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r262" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r27" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r277" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r279" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r283" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r294" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/r30" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r311" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r319" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r320" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
@@ -1886,24 +1908,33 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/r912" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r918" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/r949" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r1012" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r1037" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r1038" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r1086" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r1093" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r1094" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r1961" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r2000" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r2021" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r2097" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r2102" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
-!  test "analog/r2103" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
 !  test "analog/l2" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/l3" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/l4" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr1" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr192" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr193" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr194" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr20%jp1_2" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr202" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr2073" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr2084" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr2085" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr209" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr271" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr272" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr273" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr276" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/pr31" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr327" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr333" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/pr34" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr345" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr374" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr397" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr400" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr440" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr464" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr467" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/pr47" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/pr53" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/pr56" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
@@ -1912,141 +1943,6 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/pr74" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/pr97" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/pr98" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr99" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr104" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr173" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr192" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr193" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr194" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr202" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr209" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr271" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr272" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr273" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr276" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr327" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr333" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr345" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr397" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr417" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr422" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr431" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr433" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr440" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr442" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr443" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr464" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr466" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr467" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr468" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr2075" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr2078" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr2079" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr2084" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/pr2085" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r2" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r3" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r5" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r7" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r8" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r14" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r15" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r16" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r36" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r37" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r38" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r43" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r49" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r71" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r84" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r87" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r88" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r89" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r90" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r92" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r125" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r126" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r130" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r131" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r153" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r172" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r177" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r237" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r238" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r255" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r256" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r268" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r269" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r302" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r324" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r339" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r368" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r377" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r378" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r380" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r383" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r388" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r389" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r393" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r395" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r398" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r413" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r414" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r426" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r474" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r476" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r485" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r486" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r493" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r498" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r499" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r501" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r506" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r554" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r579" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r580" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r581" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r584" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r585" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r586" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r587" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r589" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r590" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r591" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r592" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r593" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r594" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r595" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r596" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r601" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r602" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r626" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r684" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r725" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r726" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r743" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r744" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r745" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r746" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r823" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r824" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r834" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r836" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r873" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r887" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r889" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r891" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r902" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r906" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r908" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r913" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r914" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r919" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r920" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r925" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r959" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r981" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
-!  test "analog/r982" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r1001" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r1042" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r1043" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
@@ -2056,6 +1952,16 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/r1090" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r1091" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r1092" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r125" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r126" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r130" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r131" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r14" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r15" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r153" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r16" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r172" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r177" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r1934" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r1935" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r1936" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
@@ -2067,6 +1973,7 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/r1965" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r1966" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r1987" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r2" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r2003" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r2025" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r2028" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
@@ -2090,12 +1997,102 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/r2134" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r2135" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/r2136" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r237" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r238" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r255" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r256" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r268" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r269" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r3" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r302" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r324" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r339" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r36" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r368" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r37" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r377" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r378" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r38" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r380" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r383" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r388" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r389" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r393" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r395" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r398" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r413" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r414" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r426" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r43" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r474" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r476" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r485" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r486" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r49" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r493" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r498" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r499" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r5" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r501" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r506" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r554" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r579" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r580" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r581" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r584" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r585" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r586" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r587" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r589" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r590" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r591" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r592" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r593" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r594" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r595" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r596" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r601" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r602" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r626" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r684" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r7" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r71" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r725" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r726" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r743" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r744" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r745" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r746" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r8" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r823" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r824" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r834" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r836" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r84" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r87" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r873" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r88" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r887" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r889" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r89" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r891" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r90" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r902" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r906" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r908" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r913" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r914" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r919" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r92" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r920" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r925" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r959" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r981" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r982" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
 !  test "analog/cn1%presence" on boards BoardSet_boards_1_to_2(*) !cancel
-!  test "analog/cn2%presence" on boards BoardSet_boards_1_to_2(*) !nopop in BOM 0002
-!  test "analog/cn4%presence" on boards BoardSet_boards_1_to_2(*) !nopop in BOM 0002
-!  test "analog/jcn4%presence" on boards BoardSet_boards_1_to_2(*)!nopop in BOM 0002
-!  test "analog/pcn1%presence" on boards BoardSet_boards_1_to_2(*)!nopop in BOM 0002
-!  test "analog/pcn2%presence" on boards BoardSet_boards_1_to_2(*)!nopop in BOM 0002
+!  test "analog/pr2075" on boards BoardSet_boards_1_to_2(*)!removed for power up
+!  test "analog/pr2078" on boards BoardSet_boards_1_to_2(*)!removed for power up
+!  test "analog/pr2079" on boards BoardSet_boards_1_to_2(*)!removed for power up
 !  test "analog/pr117" on boards BoardSet_boards_1_to_2(*)  !removed for power up<- SVID_ALERT0_PVCCIN_C0
 !  test "analog/pr137" on boards BoardSet_boards_1_to_2(*)  !removed for power up<- PVCCIN_C0_PS_VCC_PH1
 !  test "analog/pr145" on boards BoardSet_boards_1_to_2(*)  !removed for power up<- PVCCIN_C0_PS_VCC_PH2
@@ -2116,6 +2113,7 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/r896" on boards BoardSet_boards_1_to_2(*)   !cancel for scanner<- P5V_STBY_USB
 !  test "analog/r901" on boards BoardSet_boards_1_to_2(*)   !cancel for scanner<- FM_P5V_USB_SW_R_EN_N
 !   call Update_Status (Status_Code, All_Failed)
+
 subend
 
 sub Shorts (Status_Code, Message$)
@@ -2138,7 +2136,7 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    call Panel_Enable_Boards
    print tab(5);"Testing Power Nodes To GND..."
    test "analog/power_gnd" on boards BoardSet_boards_1_to_2(*)  !power to GND
-   
+
    test "analog/c125" on boards BoardSet_boards_1_to_2(*)  !fixed to GND,offset -120u
    test "analog/c12" on boards BoardSet_boards_1_to_2(*)
    test "analog/c13" on boards BoardSet_boards_1_to_2(*)
@@ -2158,9 +2156,7 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/ptc33" on boards BoardSet_boards_1_to_2(*)
    test "analog/pc484" on boards BoardSet_boards_1_to_2(*)
    test "analog/ptc36" on boards BoardSet_boards_1_to_2(*)
-   test "analog/ptc37" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pc550" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pc552" on boards BoardSet_boards_1_to_2(*)
+   test "analog/ptc37" on boards BoardSet_boards_1_to_2(*)!
    test "analog/c4" on boards BoardSet_boards_1_to_2(*)    !fixed to GND,measure 7u
    test "analog/pc52" on boards BoardSet_boards_1_to_2(*)  !fixed to GND,measure 32.49u-10u
    test "analog/c68" on boards BoardSet_boards_1_to_2(*)
@@ -2179,9 +2175,6 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/c402" on boards BoardSet_boards_1_to_2(*)   !fixed to GND,measure 10.2u-4u
    test "analog/c753" on boards BoardSet_boards_1_to_2(*)
    test "analog/c754" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pc540" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pc541" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pc542" on boards BoardSet_boards_1_to_2(*)  !fixed to GND,measure 10u-4u
    test "analog/c109" on boards BoardSet_boards_1_to_2(*)
    test "analog/c110" on boards BoardSet_boards_1_to_2(*)
    test "analog/c111" on boards BoardSet_boards_1_to_2(*)
@@ -2200,11 +2193,7 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/pc27" on boards BoardSet_boards_1_to_2(*)
    test "analog/pc42" on boards BoardSet_boards_1_to_2(*)
    test "analog/pc529" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pc544" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pc557" on boards BoardSet_boards_1_to_2(*)  !measure 68n+50n
    test "analog/pr3" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr343" on boards BoardSet_boards_1_to_2(*)  !parallel with IC,measure 100k-15k
-   test "analog/pr398" on boards BoardSet_boards_1_to_2(*)
    test "analog/r547" on boards BoardSet_boards_1_to_2(*)
    test "analog/r548" on boards BoardSet_boards_1_to_2(*)
    test "analog/r555" on boards BoardSet_boards_1_to_2(*)
@@ -2226,15 +2215,15 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/r1960" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr45" on boards BoardSet_boards_1_to_2(*)   !fixed to GND,TOL -35%
    test "analog/pr83" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr139" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr139" on boards BoardSet_boards_1_to_2(*)  !fixed to GND,TOL -40%
    test "analog/pr178" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr235" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr250" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr235" on boards BoardSet_boards_1_to_2(*)  !fixed to GND,TOL -35%
+   test "analog/pr250" on boards BoardSet_boards_1_to_2(*)  !fixed to GND,TOL -35%
    test "analog/pr260" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr313" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr321" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pr313" on boards BoardSet_boards_1_to_2(*)  !fixed to GND,TOL -35%
+   test "analog/pr313" on boards BoardSet_boards_1_to_2(*)  !fixed to GND,TOL -35%
+   test "analog/pr321" on boards BoardSet_boards_1_to_2(*)  !fixed to GND,TOL -35%
    test "analog/pr325" on boards BoardSet_boards_1_to_2(*)   !fixed to GND,TOL -35%
-   test "analog/pr350" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr2088" on boards BoardSet_boards_1_to_2(*)
    test "analog/r110" on boards BoardSet_boards_1_to_2(*)
    test "analog/r111" on boards BoardSet_boards_1_to_2(*)
@@ -2265,11 +2254,6 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/r1102" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1971" on boards BoardSet_boards_1_to_2(*)
    test "analog/r2055" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr23" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr25" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr28" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr373" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr385" on boards BoardSet_boards_1_to_2(*)
    test "analog/r29" on boards BoardSet_boards_1_to_2(*)
    test "analog/r133" on boards BoardSet_boards_1_to_2(*)
    test "analog/r221" on boards BoardSet_boards_1_to_2(*)
@@ -2297,7 +2281,6 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/pr188" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr266" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr267" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr353" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr2070" on boards BoardSet_boards_1_to_2(*)
    test "analog/r20" on boards BoardSet_boards_1_to_2(*)
    test "analog/r21" on boards BoardSet_boards_1_to_2(*)
@@ -2374,7 +2357,7 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/r2008" on boards BoardSet_boards_1_to_2(*)
    test "analog/r2009" on boards BoardSet_boards_1_to_2(*)
    test "analog/r2010" on boards BoardSet_boards_1_to_2(*)
-   test "analog/r2011" on boards BoardSet_boards_1_to_2(*)
+   test "analog/r2011" on boards BoardSet_boards_1_to_2(*)  !parallel with d12,TOL -20%
    test "analog/r2040" on boards BoardSet_boards_1_to_2(*)
    test "analog/r2071" on boards BoardSet_boards_1_to_2(*)
    test "analog/r2079" on boards BoardSet_boards_1_to_2(*)
@@ -2608,11 +2591,6 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/pr119" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr216" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr295" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr344" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr380" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr384" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr390" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr2054" on boards BoardSet_boards_1_to_2(*)
    test "analog/r137" on boards BoardSet_boards_1_to_2(*)
    test "analog/r138" on boards BoardSet_boards_1_to_2(*)
    test "analog/r139" on boards BoardSet_boards_1_to_2(*)
@@ -2768,14 +2746,8 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/r2104" on boards BoardSet_boards_1_to_2(*)
    test "analog/r2105" on boards BoardSet_boards_1_to_2(*)
    test "analog/r2117" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr339" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr341" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr358" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr359" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr420" on boards BoardSet_boards_1_to_2(*)
    test "analog/r701" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr342" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr418" on boards BoardSet_boards_1_to_2(*)
    test "analog/r161" on boards BoardSet_boards_1_to_2(*)
    test "analog/r299" on boards BoardSet_boards_1_to_2(*)
    test "analog/r303" on boards BoardSet_boards_1_to_2(*)
@@ -2814,8 +2786,6 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/r2024" on boards BoardSet_boards_1_to_2(*)
    test "analog/r2036" on boards BoardSet_boards_1_to_2(*)
    test "analog/r2066" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr347" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr349" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr382" on boards BoardSet_boards_1_to_2(*)
    test "analog/r39" on boards BoardSet_boards_1_to_2(*)
    test "analog/r72" on boards BoardSet_boards_1_to_2(*)
@@ -2888,6 +2858,8 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/r994" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1000" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1039" on boards BoardSet_boards_1_to_2(*)
+   test "analog/r1041" on boards BoardSet_boards_1_to_2(*)
+   test "analog/r1047" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1049" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1050" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1051" on boards BoardSet_boards_1_to_2(*)
@@ -2911,7 +2883,6 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/r1003" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1004" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1005" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pr405" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr435" on boards BoardSet_boards_1_to_2(*)
    test "analog/pr444" on boards BoardSet_boards_1_to_2(*)
    test "analog/r1082" on boards BoardSet_boards_1_to_2(*)
@@ -3056,10 +3027,6 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/d11%cr" on boards BoardSet_boards_1_to_2(*)
    test "analog/d12%cr" on boards BoardSet_boards_1_to_2(*)
    test "analog/pd3%cr" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pd4%cr" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pq2%cr" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pq8%cr1_6" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pq8%cr4_3" on boards BoardSet_boards_1_to_2(*)
    test "analog/q1%cr" on boards BoardSet_boards_1_to_2(*)
    test "analog/q2%cr" on boards BoardSet_boards_1_to_2(*)
    test "analog/q3%cr" on boards BoardSet_boards_1_to_2(*)
@@ -3077,12 +3044,51 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/led1%cr" on boards BoardSet_boards_1_to_2(*)
    test "analog/pd6%cr" on boards BoardSet_boards_1_to_2(*)
    test "analog/d11%ds" on boards BoardSet_boards_1_to_2(*)
-   test "analog/pd4%ds" on boards BoardSet_boards_1_to_2(*)
+   test "analog/pc568" on boards BoardSet_boards_1_to_2(*)   !nopop
+   test "analog/pc569" on boards BoardSet_boards_1_to_2(*)   !nopop
+   test "analog/pc578" on boards BoardSet_boards_1_to_2(*)   !nopop
+   test "analog/pc579" on boards BoardSet_boards_1_to_2(*)   !nopop
+   test "analog/pc598" on boards BoardSet_boards_1_to_2(*)   !nopop
+   test "analog/pq13%cr4_3" on boards BoardSet_boards_1_to_2(*) ! nopop
+   test "analog/pc566" on boards BoardSet_boards_1_to_2(*)   !nopop
 
-!  test "analog/r312" on boards BoardSet_boards_1_to_2(*)    !jumper cover in shorts
-!  test "analog/r1041" on boards BoardSet_boards_1_to_2(*)   !jumper_OP cover in shorts
-!  test "analog/r1047" on boards BoardSet_boards_1_to_2(*)   !jumper_OP cover in shorts
-!  test "analog/d3%cr2_5" on boards BoardSet_boards_1_to_2(*)!nopop in BOM 0002
+!  test "analog/pr398" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/r312" on boards BoardSet_boards_1_to_2(*)  !jumper cover in shorts
+!  test "analog/pr350" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr23" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr25" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr28" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr373" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr385" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr353" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr344" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr380" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr384" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr390" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr2054" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr339" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr341" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr358" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr359" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr342" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr418" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr347" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr349" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr405" on boards BoardSet_boards_1_to_2(*)  !jumper_OP cover in shorts
+!  test "analog/pr343" on boards BoardSet_boards_1_to_2(*)  !parallel with IC,measure 100k-15k  !jumper_OP cover in shorts
+!  test "analog/d3%cr2_5" on boards BoardSet_boards_1_to_2(*)!nopop in 000L
+!  test "analog/pq8%cr1_6" on boards BoardSet_boards_1_to_2(*) !nopop in BOM 44
+!  test "analog/pq8%cr4_3" on boards BoardSet_boards_1_to_2(*) !nopop in BOM 44
+!  test "analog/pd4%ds" on boards BoardSet_boards_1_to_2(*)  !nopop in BOM 44
+!  test "analog/pd4%cr" on boards BoardSet_boards_1_to_2(*)  !nopop in BOM 44
+!  test "analog/pq2%cr" on boards BoardSet_boards_1_to_2(*)  !nopop in BOM 44
+!  test "analog/pc550" on boards BoardSet_boards_1_to_2(*)   !nopop in BOM 44
+!  test "analog/pc552" on boards BoardSet_boards_1_to_2(*)   !nopop in BOM 44
+!  test "analog/pc544" on boards BoardSet_boards_1_to_2(*)   !nopop in BOM 44
+!  test "analog/pc557" on boards BoardSet_boards_1_to_2(*)   !measure 68n+50n !nopop in BOM 44
+!  test "analog/pc542" on boards BoardSet_boards_1_to_2(*)   !fixed to GND,measure 10u-4u !nopop in BOM 44
+!  test "analog/pc541" on boards BoardSet_boards_1_to_2(*)   !nopop in BOM 44
+!  test "analog/pc540" on boards BoardSet_boards_1_to_2(*)   !nopop in BOM 44
 !  test "analog/pc489" on boards BoardSet_boards_1_to_2(*)   !fixed to GND,measure 28u  !removed for power up<- ISENSE_12V_CPU0_NVDIMM
 !  test "analog/pr286" on boards BoardSet_boards_1_to_2(*)   !removed for power up<- PVCCD0_HV_C0_ADDR
 !  test "analog/pr2087" on boards BoardSet_boards_1_to_2(*)  !removed for power up<- PVCCD0_HV_C0_ADDR
@@ -3110,8 +3116,8 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/r899" on boards BoardSet_boards_1_to_2(*)    !cancel for scanner<- USB_OC_R_N
 !  test "analog/r900" on boards BoardSet_boards_1_to_2(*)    !cancel for scanner<- FM_P5V_USB_SW_EN_N
 !  test "analog/r897" on boards BoardSet_boards_1_to_2(*)    !cancel for scanner<- FM_P5V_USB_SW_R_EN_N
+!  test "analog/pc490" on boards BoardSet_boards_1_to_2(*)   !nopop !removed for power up
 !  test "analog/pc549" on boards BoardSet_boards_1_to_2(*)   !nopop
-!  test "analog/pc566" on boards BoardSet_boards_1_to_2(*)   !nopop
 !  test "analog/c65" on boards BoardSet_boards_1_to_2(*)     !nopop
 !  test "analog/c147" on boards BoardSet_boards_1_to_2(*)    !nopop
 !  test "analog/c148" on boards BoardSet_boards_1_to_2(*)    !nopop
@@ -3129,15 +3135,9 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/pc26" on boards BoardSet_boards_1_to_2(*)    !nopop
 !  test "analog/pc48" on boards BoardSet_boards_1_to_2(*)    !nopop
 !  test "analog/pc51" on boards BoardSet_boards_1_to_2(*)    !nopop
-!  test "analog/pc490" on boards BoardSet_boards_1_to_2(*)   !nopop
 !  test "analog/pc528" on boards BoardSet_boards_1_to_2(*)   !nopop
-!  test "analog/pc568" on boards BoardSet_boards_1_to_2(*)   !nopop
-!  test "analog/pc569" on boards BoardSet_boards_1_to_2(*)   !nopop
-!  test "analog/pc578" on boards BoardSet_boards_1_to_2(*)   !nopop
-!  test "analog/pc579" on boards BoardSet_boards_1_to_2(*)   !nopop
-!  test "analog/pc598" on boards BoardSet_boards_1_to_2(*)   !nopop
-!  test "analog/pq13%cr4_3" on boards BoardSet_boards_1_to_2(*) ! nopop
 !   call Update_Status (Status_Code, All_Failed)
+
 subend
 
 sub VectorlessTest (Status_Code, Message$)
@@ -3159,11 +3159,6 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    if Message$ <> "" then  print tab(5);Message$
    call Panel_Enable_Boards
    powered
-   test "analog/pq2%pwr"      on boards BoardSet_boards_1_to_2(*)  !ok
-   test "analog/pq3%pwr"      on boards BoardSet_boards_1_to_2(*)  !ok
-   test "analog/pq4%pwr"      on boards BoardSet_boards_1_to_2(*)  !ok
-   test "analog/pq8%pwr_216"  on boards BoardSet_boards_1_to_2(*)  !ok
-   test "analog/pq8%pwr_543"  on boards BoardSet_boards_1_to_2(*)  !ok
    test "analog/q1%pwr"       on boards BoardSet_boards_1_to_2(*)  !ok
    test "analog/q2%pwr"       on boards BoardSet_boards_1_to_2(*)  !ok
    test "analog/q3%pwr"       on boards BoardSet_boards_1_to_2(*)  !ok
@@ -3177,6 +3172,11 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/q13%pwr"      on boards BoardSet_boards_1_to_2(*)  !ok
    test "analog/q14%pwr"      on boards BoardSet_boards_1_to_2(*)  !ok
 
+!  test "analog/pq8%pwr_216"  on boards BoardSet_boards_1_to_2(*)  !ok !nopop in BOM 44
+!  test "analog/pq8%pwr_543"  on boards BoardSet_boards_1_to_2(*)  !ok !nopop in BOM 44
+!  test "analog/pq2%pwr"      on boards BoardSet_boards_1_to_2(*)  !ok !nopop in BOM 44
+!  test "analog/pq3%pwr"      on boards BoardSet_boards_1_to_2(*)  !ok !nopop in BOM 44
+!  test "analog/pq4%pwr"      on boards BoardSet_boards_1_to_2(*)  !ok !nopop in BOM 44
 !  test "analog/q5%pwr"       on boards BoardSet_boards_1_to_2(*)  !pin D short to FIXED
 !  test "analog/q18%pwr_216"  on boards BoardSet_boards_1_to_2(*)  !Not accessible,nopop
 !  test "analog/q18%pwr_543"  on boards BoardSet_boards_1_to_2(*)  !Not accessible,nopop
@@ -3185,11 +3185,12 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/pq13%pwr_216" on boards BoardSet_boards_1_to_2(*)  !Not accessible,nopop
 !  test "analog/pq13%pwr_543" on boards BoardSet_boards_1_to_2(*)  !Not accessible,nopop
 !  test "analog/pq7%pwr"      on boards BoardSet_boards_1_to_2(*)  !not accessible
-!  test "analog/pq12%pwr_216" on boards BoardSet_boards_1_to_2(*)  !Not accessible
-!  test "analog/pq12%pwr_543" on boards BoardSet_boards_1_to_2(*)  !Not accessible
+!  test "analog/pq12%pwr_216" on boards BoardSet_boards_1_to_2(*)  !Not accessible !nopop in BOM 44
+!  test "analog/pq12%pwr_543" on boards BoardSet_boards_1_to_2(*)  !Not accessible !nopop in BOM 44
 !  test "analog/q15%pwr"      on boards BoardSet_boards_1_to_2(*)  !Not accessible
 !  test "analog/q16%pwr"      on boards BoardSet_boards_1_to_2(*)  !Not accessible
 !@   call Update_Status (Status_Code, All_Failed)
+
 subend
 
 sub Disconnect_Power_On_Board(Board_Num)
@@ -3254,7 +3255,7 @@ global BoardSet_boards_1_to_2(*)
    if BoardSet(1) then
       board number is 1
 
-   gpconnect 11831 to 11830     !1%FM_BMC_HSC_EN connect to PS 2
+   gpconnect 11831 to 11830     !1%FM_BMC_HSC_EN connect to PS 2 for P12V_STBY
    gpconnect "1%FM_FORCE_POWERON_N" to "1%GND"     !for STBY power
    gpconnect "1%P3V3_STBY" to "1%QSPI_BOOT_CS0_N"  !protect SKT2
    gpconnect "1%P3V3_STBY" to "1%USBCTL_SPI_CS_N"  !protect u9
@@ -3274,7 +3275,7 @@ global BoardSet_boards_1_to_2(*)
 
    if BoardSet(2) then
       board number is 2
-   gpconnect 10631 to 10630     !2%FM_BMC_HSC_EN connect to PS 6
+   gpconnect 10631 to 10630     !2%FM_BMC_HSC_EN connect to PS 6 for P12V_STBY
    gpconnect "2%FM_FORCE_POWERON_N" to  "2%GND"    !for STBY power
    gpconnect "2%P3V3_STBY" to "2%QSPI_BOOT_CS0_N"  !protect SKT2
    gpconnect "2%P3V3_STBY" to  "2%USBCTL_SPI_CS_N" !protect u9
@@ -3347,6 +3348,7 @@ global BoardSet_boards_1_to_2(*)
    test "digital/u3_connect_b" on boards BoardSet_boards_1_to_2(*)!ok,CPLD
    test "digital/u3_connect_c" on boards BoardSet_boards_1_to_2(*)!ok,CPLD
    test "digital/u3_u3_dis" on boards BoardSet_boards_1_to_2(*)   !ok,CPLD
+
 !   call Update_Status (Status_Code, All_Failed)
 subend
 
@@ -3362,17 +3364,23 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    gpdisconnect "1%P3V3_STBY" from "1%QSPI_BOOT_CS0_N"    !protect SKT2
    gpdisconnect "2%P3V3_STBY" from "2%QSPI_BOOT_CS0_N"    !protect SKT2
    wait 500m
+   test "digital/u21" on boards BoardSet_boards_1_to_2(*) !ok,SN74CB3Q3257PWR
+   wait 50m
    test "digital/u19" on boards BoardSet_boards_1_to_2(*) !ok,SN74CB3Q3257PWR
+   test "digital/u52" on boards BoardSet_boards_1_to_2(*) !ok,74LVC07APW
    test "digital/u29" on boards BoardSet_boards_1_to_2(*) !ok,SN74CB3Q3257PWR
    test "digital/u31" on boards BoardSet_boards_1_to_2(*) !ok,PI4ULS3V304AZMAEX
+   wait 50m
    test "digital/skt2" on boards BoardSet_boards_1_to_2(*)!ok, spi
    gpconnect "1%P3V3_STBY" to "1%QSPI_BOOT_CS0_N"         !protect SKT2
    gpconnect "2%P3V3_STBY" to "2%QSPI_BOOT_CS0_N"         !protect SKT2
    gpconnect "1%P3V3_STBY" to "1%USBCTL_SPI_CS_N"         !protect u9
    gpconnect "2%P3V3_STBY" to "2%USBCTL_SPI_CS_N"         !protect u9
-
-   test "digital/u22" on boards BoardSet_boards_1_to_2(*) !ok,SN74CB3Q3257PWR
+   wait.1
    test "digital/u20" on boards BoardSet_boards_1_to_2(*) !ok,SN74CB3Q3257PWR
+   wait 50m
+   test "digital/u22" on boards BoardSet_boards_1_to_2(*) !ok,SN74CB3Q3257PWR
+   wait.1
    test "digital/u5"  on boards BoardSet_boards_1_to_2(*) !ok,PCA9617ADPJ
    test "digital/u10" on boards BoardSet_boards_1_to_2(*) !ok,PCA9617ADPJ
    test "digital/u43" on boards BoardSet_boards_1_to_2(*) !ok,PCA9617ADPJ
@@ -3384,18 +3392,17 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "digital/u16" on boards BoardSet_boards_1_to_2(*) !ok,74LVC1G66GW
    test "digital/u18" on boards BoardSet_boards_1_to_2(*) !ok,GTL2014PWZ
    test "digital/u53" on boards BoardSet_boards_1_to_2(*) !ok,GTL2014PWZ
-   test "digital/u21" on boards BoardSet_boards_1_to_2(*) !ok,SN74CB3Q3257PWR
    test "digital/u23" on boards BoardSet_boards_1_to_2(*) !ok,74AVC4T774PWJ
    test "digital/u24" on boards BoardSet_boards_1_to_2(*) !ok,74AVC4T774PWJ
    test "digital/u27" on boards BoardSet_boards_1_to_2(*) !ok,MAX4734EUB
+   test "digital/u29" on boards BoardSet_boards_1_to_2(*) !ok,SN74CB3Q3257PWR
    test "digital/u30" on boards BoardSet_boards_1_to_2(*) !ok,SN74CB3Q3257PWR
    test "digital/u32" on boards BoardSet_boards_1_to_2(*) !ok,TC7SZ126FU
    test "digital/u40" on boards BoardSet_boards_1_to_2(*) !ok,SN74CB3Q3257DBQR
-   test "digital/u47" on boards BoardSet_boards_1_to_2(*) !ok,PI6ULS5V9617CUEX
    test "digital/u50" on boards BoardSet_boards_1_to_2(*) !ok,74LVC1G08GW
    test "digital/u56" on boards BoardSet_boards_1_to_2(*) !ok,NL17SZ08DFT2G
-   test "digital/u52" on boards BoardSet_boards_1_to_2(*) !ok,74LVC07APW
    test "digital/u28" on boards BoardSet_boards_1_to_2(*) !ok,MAX4734EUB
+   test "digital/u31" on boards BoardSet_boards_1_to_2(*) !ok,PI4ULS3V304AZMAEX
    test "digital/pu8" on boards BoardSet_boards_1_to_2(*) !ok,Address: 0xC0
    test "digital/pu16" on boards BoardSet_boards_1_to_2(*)!ok,Address: 0xC4
    test "digital/pu21" on boards BoardSet_boards_1_to_2(*)!ok,Address: 0xE4
@@ -3404,15 +3411,15 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "digital/u34" on boards BoardSet_boards_1_to_2(*) !ok,TMP75AIDGKR 8bit: 0x98
    test "digital/u35" on boards BoardSet_boards_1_to_2(*) !ok,M24128_BWMN6TP 8bit: 0XA8
    test "digital/u44" on boards BoardSet_boards_1_to_2(*) !ok,TCA9543APWR 8bit: 0xE2
+   test "digital/u47" on boards BoardSet_boards_1_to_2(*) !ok,PI6ULS5V9617CUEX,EN=0 cause power down
 
-
-
-!  test "digital/u9" on boards BoardSet_boards_1_to_2(*)  !ok,W25X05CLSNIG spi !nopop in BOM 0002
-!  test "digital/u17" on boards BoardSet_boards_1_to_2(*) !ok,GTL2014PWZ !jcn1 jumper to GND
+!  test "digital/u9" on boards BoardSet_boards_1_to_2(*)  !ok,W25X05CLSNIG spi !nopop in 000L
+!  test "digital/u17" on boards BoardSet_boards_1_to_2(*) !ok,GTL2014PWZ !pin 1 JCN1 short to GND
 !  test "digital/u48" on boards BoardSet_boards_1_to_2(*) !PI6ULS5V9617CUEX nopop
 !  test "digital/pu32" on boards BoardSet_boards_1_to_2(*)!74AUP1G07GW nopop
 !  test "digital/u51" on boards BoardSet_boards_1_to_2(*) !PI4ULS3V304AZMAEX nopop
 !   call Update_Status (Status_Code, All_Failed)
+
 subend
 
 sub Analog_Functional_Tests (Status_Code, Message$)
@@ -3422,7 +3429,6 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 
    if Message$ <> "" then  print tab(5);Message$
    call Panel_Enable_Boards
-
    sps 5,5.00,0.80;optimize !for LED
    test "analog/pu3"  on boards BoardSet_boards_1_to_2(*) !ok,P5V_STBY
    test "analog/pu4"  on boards BoardSet_boards_1_to_2(*) !ok,P3V3_STBY
@@ -3441,22 +3447,22 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
    test "analog/pu23" on boards BoardSet_boards_1_to_2(*) !ok,PVCCD1_HV_CPU0
    test "analog/pu24" on boards BoardSet_boards_1_to_2(*) !ok,PVCCD0_HV_CPU0
    test "analog/pu25" on boards BoardSet_boards_1_to_2(*) !ok,PVNN_MAIN_CPU0
-   test "analog/pu27" on boards BoardSet_boards_1_to_2(*) !ok,enable
    test "analog/pu28" on boards BoardSet_boards_1_to_2(*) !ok,PVCCFA_EHV_CPU0
    test "analog/u45"  on boards BoardSet_boards_1_to_2(*) !ok,P3V3_M2A
    test "mixed/u4"    on boards BoardSet_boards_1_to_2(*) !ok,PCF85053ATKJ
-   test "mixed/pu29"  on boards BoardSet_boards_1_to_2(*) !nopop !add for BOM 4A
-   test "analog/pu26" on boards BoardSet_boards_1_to_2(*) !ok,AS393MTR OP AMP
    test "analog/u49"  on boards BoardSet_boards_1_to_2(*) !ok,AS393MTR OP AMP
    test "analog/osc1" on boards BoardSet_boards_1_to_2(*) !ok,25MHZ
    test "analog/osc2" on boards BoardSet_boards_1_to_2(*) !ok,25MHZ
-   test "analog/led1%cr%led" on boards BoardSet_boards_1_to_2(*) !ok, Amber
+   test "analog/led1%cr%led" on boards BoardSet_boards_1_to_2(*) !ok, green
    sps 5 , 0.01,0.01;optimize
 
-!  test "analog/u46"  on boards BoardSet_boards_1_to_2(*) !ok,P5V_USB !nopop in BOM 0002
+!  test "analog/u46"  on boards BoardSet_boards_1_to_2(*) !ok,P5V_USB  !nopop in 000L
+!  test "analog/pu26" on boards BoardSet_boards_1_to_2(*) !ok,AS393MTR OP AMP !nopop in BOM 44
+!  test "analog/pu27" on boards BoardSet_boards_1_to_2(*) !ok,enable !nopop in BOM 44
 !  test "analog/pu31" on boards BoardSet_boards_1_to_2(*) !nopop
 !  test "analog/pu22" on boards BoardSet_boards_1_to_2(*) !nopop
 !  test "analog/pu9"  on boards BoardSet_boards_1_to_2(*) !nopop
+!  test "mixed/pu29"  on boards BoardSet_boards_1_to_2(*) !nopop
 !  test "mixed/pu30"  on boards BoardSet_boards_1_to_2(*) !nopop
 !  test "analog/pu35" on boards BoardSet_boards_1_to_2(*) !nopop
 !  test "analog/x1"   on boards BoardSet_boards_1_to_2(*) !not accessible
@@ -3464,6 +3470,7 @@ global BoardSet_boards_1_to_2(*), BoardSet(*)
 !  test "analog/x3"   on boards BoardSet_boards_1_to_2(*) !not accessible
 !  test "analog/x4"   on boards BoardSet_boards_1_to_2(*) !not accessible
 !   call Update_Status (Status_Code, All_Failed)
+
 subend
 
 
@@ -4171,7 +4178,7 @@ Xlog$   = Serial$(I) & "_Test_Check.txt"
 
     !-------------------------Stop Status Connect End----------------!
 call SN_Test_Check
-wait 2
+wait 1
 if Test_cont(I) = 0 then
    FailMessage$(I)="A99"
    goto SEND_LOG
@@ -4285,7 +4292,7 @@ global Bkd_A,Bkd_B,Bkd_C,Bkd_D,Bkd_E,Bkd_F,Bkd_G,Bkd_I,Bkd_J,Bkd_K,Bkd_L,Bkd_M
 
 !TT_Bkd_PreShorts=(Bkd_B-Bkd_A)/1000
 !TT_Bkd_Shorts=(Bkd_C-Bkd_B)/1000
-TT_Bkd_AnalogTests=(Bkd_D-Bkd_C)/1000
+!TT_Bkd_AnalogTests=(Bkd_D-Bkd_C)/1000
 !TT_Bkd_Vectorless=(Bkd_E-Bkd_D)/1000
 !TT_Bkd_AnalogPrePwr=(Bkd_F-Bkd_E)/1000
 !TT_Bkd_Pwr=(Bkd_I-Bkd_G)/1000
@@ -4323,7 +4330,7 @@ else
 !    print "The total time from test section to display :";TT_testDisplay;"seconds!"
 !    print "Break down test time in Pre_Shorts:";TT_Bkd_PreShorts;"seconds!"
 !    print "Break down test time in Shorts:";TT_Bkd_Shorts;"seconds!"
-    print "Break down test time in Analog_Tests:";TT_Bkd_AnalogTests;"seconds!"
+!    print "Break down test time in Analog_Tests:";TT_Bkd_AnalogTests;"seconds!"
 !    print "Break down test time in VectorlessTest:";TT_Bkd_Vectorless;"seconds!"
 !    print "Break down test time in Analog_Prepowered_Tests:";TT_Bkd_AnalogPrePwr;"seconds!"
 !    print "Break down test time in Setup_Power_Supplies:";TT_Bkd_Pwr;"seconds!"
@@ -5475,7 +5482,6 @@ sub Auto_Get_serialnumber
 global Propath$,Serial$(*),Serial_Prompt$,BoardSelect(*),BoardSet(*)
 global SfcsPath$,Fail_File$,T,ALL_T,Com$(*)
 
-
 Sfcs_valu = 3
 Scan_auto$ = "auto_scan/scan_log.txt"
 unlink "./auto_scan/scan_log.txt",Err
@@ -5656,7 +5662,7 @@ sub Check_PN
 global SfcsPath$,SFCS_PN$,Part_Num$,Serial$(*),BoardSelect(*),Boardnum
 !Serial$(1)="WN6825005B8N01"
 !Serial$(2)="WS03311003BN01"
-Part_Num$ = "B91.10210.0002"
+Part_Num$ = "B91.10210.0003"
 
 
  for I = 1 to 2
@@ -5820,8 +5826,8 @@ wait 100m
    if Err = 0 then
     assign @ReF to *
     execute "ftp -s:Ftp.txt"
-    wait 2
-    execute "ftp -s:Ftp.txt>log.txt"
+    wait 1
+   execute "ftp -s:Ftp.txt>log.txt"
    end if
 
 subend
@@ -5854,8 +5860,8 @@ Password$      = "wytn00"                      !@ login FTP password
   assign @ReF,Err to "Ftp.txt";read
    if Err = 0 then
     assign @ReF to *
-    execute "ftp -s:Ftp.txt"
-    wait 2
+   execute "ftp -s:Ftp.txt"
+    wait 1
     execute "ftp -s:Ftp.txt>log.txt"
    end if
 
@@ -6145,79 +6151,6 @@ sub TIS_Upload    !! Add by Jason TIS 20240307
 subend
 !==============Jason==============
 
-sub Setting_Stop_Info               !! Add by Jason Stop_Time 20250801
-  global Toolpath_TIS$
-  assign @Txt, Err to Toolpath_TIS$ & "Stop-Info.txt";read
-  Count = 0
-  if Err = 0 then
-    loop 
-      enter @Txt,,Err1; Lines$
-      exit if Err1 <> 0
-      if Lines$[1;2] = "&v" then
-        Temp$ = Lines$[5]
-        print chr$(27) & "&v6S" & Temp$
-      end if
-      Lines$ = ""
-    end loop
-    print "--------------------------------------------------------"
-    
-    assign @Txt to *
-  else
-    print chr$(27) & "&v3S" & "Can't find Stop-Info.txt at testplan folder"
-    print chr$(27) & "&v3S" & "Please download the file from FTP!"
-    print chr$(27) & "&v3S" & "And re-run the testplan!"
-    stop
-  end if
-  !if Err1 <> 0 then assign @Txt to *
-subend
-
-sub Check_Fixture_status_double(FixtureID$)               !! Add by Jason Stop_Time 20250801
-  global Toolpath_TIS$, Model$, Project$, Part_Num$
-Error_input:
-  assign @Status, Err to Toolpath_TIS$ & Model$ & "/" & FixtureID$ & "_3.txt";read
-  if Err = 0 then Stop = 1
-  if Stop = 1 then
-    print using "@"
-    print "--------------------------------------------------------"
-    print chr$(27) & "&v7S" & "The Fixture : " & FixtureID$ & " has failed three times continuously!!!"
-    print "--------------------------------------------------------"
-    call Setting_Stop_Info
-    print chr$(27) & "&v7S" & "Please select a handling method to release the downtime issue."
-    input "Enter the option", Action$
-    assign @Txt, Err to Toolpath_TIS$ & "Stop-Info.txt";read
-    if Err = 0 then
-      loop 
-        enter @Txt,,Err1; Lines$
-        exit if Err1 <> 0
-        if Lines$[1;2] <> "&v" then
-          Temp$ = Lines$[6]
-          Type$ = Lines$[1;4]
-          !print Temp$
-          if Temp$ = Action$ and Type$ = "RUN " then goto Upload
-          if Temp$ = Action$ and Type$ = "STOP" then goto Check_Fixture
-        end if
-      end loop
-    end if
-    print chr$(27) & "&v7S" & "Please the select right option!!"
-    print chr$(27) & "&v7S" & "Press Enter to continue"
-    pause
-    goto Error_input
-    assign @Txt to *
-Check_Fixture:
-    stop
-Upload:
-    print using "@"
-    input "Please Enter Your Employee ID", Id$
-    input "Please Enter Your Account Password", Password$
-    TIS_Mode = 5
-    Part_Num$ = "B91.10210.0002"
-    execute Toolpath_TIS$ & "TIS_Tool.bat " & val$(TIS_Mode) & " " & Id$ & " " & Password$ & " " & FixtureID$ & " " & Action$ & " " & Project$ & " " & Model$ & " " & Part_Num$;wait
-  end if
-    assign @Status, Err to Toolpath_TIS$ & Model$ & "/" & FixtureID$ & "-" & val$(I) & "_3.txt";read   !! Add by Jason Stop_Time 20250801
-    if Err = 0 then goto Error_input                                                              !! Add by Jason Stop_Time 20250801
-subend
-
-!==============Jason==============
 
 
 
@@ -6246,8 +6179,6 @@ assign @Workstation, Err to SfcsPath$ & "MAAPI822.ini";read
   
    StationA$=trim$(StationA$[13;8])
    Stage$=trim$(StationA$[4;2])
-   
-
 for I=T to ALL_T
     assign @TE_check_content to "D:/center/SFCS/TRNSTARTDATE/" & "trnStartTime.txt" ;write ,over
     wait 1
@@ -6284,7 +6215,7 @@ subend
 sub Upload_analog_Spec    !! Add by Jason TIS 20250528
 global Toolpath_TIS$, Model$, FixtureID$, Part_Num$
 TIS_Mode = 3
-Part_Num$ = "B91.10210.0002"
+Part_Num$ = "B91.10210.0003"
 execute Toolpath_TIS$ & "TIS_Tool.bat " & val$(TIS_Mode) & " " & Model$ & " " & FixtureID$ & " " & Part_Num$;nowait
 subend
 
@@ -6292,4 +6223,32 @@ sub Upload_analog_Result(Log_path$, SN$)     !! Add by Jason TIS 20250528
 global Toolpath_TIS$, Model$, FixtureID$,Part_Num$
 TIS_Mode = 4
 execute Toolpath_TIS$ & "TIS_Tool.bat " & val$(TIS_Mode) & " " & Model$ & " " & Log_path$ & " " & FixtureID$ & " " & Part_Num$ & " " & SN$ ;nowait
+subend
+
+sub Check_Machine_status(MODE$)
+  global Toolpath_TIS$
+  execute Toolpath_TIS$ & "TIS_Tool.bat " & val$(6);nowait
+  assign @Txt, Err to Toolpath_TIS$ & "MARS_reply.txt";read
+  if Err = 0 then
+    loop 
+      enter @Txt,,Err1; Lines$
+      exit if Err1 <> 0
+      if Lines$[9;1] = "0" then
+        print "--------------------------------------------------------"
+        print chr$(27) & "&v7S" & "The Machine : " & Lines$[1;7] & " has failed three times continuously!!!"
+        print chr$(27) & "&v7S" & "Please release the machine from MARS!!!"
+        print chr$(27) & "&v7S" & "And re-run the testplan!!!"
+        print "--------------------------------------------------------"
+        if MODE$ = "start" then
+            stop
+        else 
+            wait 20
+        end if
+      else
+        subexit
+      end if
+      Lines$ = ""
+    end loop
+    assign @Txt to *
+  end if
 subend
